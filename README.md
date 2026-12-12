@@ -31,7 +31,8 @@ erDiagram
     Communities ||--o{ Orders : has
     Communities ||--o{ Warehouses : has
     Communities ||--o{ Shipments : has
-    Messages |o--o| Shipments : "0..1 : 1"
+    Messages |o--o| Orders : "0..1 : 1（スレッド親）"
+    Messages |o--o| Shipments : "0..1 : 1（スレッド配下）"
     Orders ||--o{ Shipments : "1 : n"
     Warehouses |o--o{ Shipments : "1 : n"
 
@@ -62,6 +63,7 @@ erDiagram
     Orders {
         INT id PK
         INT communityId FK
+        INT messageId FK "NULL 可 / UNIQUE"
         INT status
     }
     Shipments {
@@ -111,12 +113,15 @@ CREATE TABLE Warehouses (
 CREATE TABLE Orders (
     id          INT      NOT NULL AUTO_INCREMENT,
     communityId INT      NOT NULL,
+    messageId   INT      DEFAULT NULL,
     status      INT      NOT NULL,
     createdAt   DATETIME NOT NULL,
     updatedAt   DATETIME NOT NULL,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_orders_message (messageId),
     KEY idx_orders_community_status (communityId, status),
-    CONSTRAINT fk_orders_community FOREIGN KEY (communityId) REFERENCES Communities (id)
+    CONSTRAINT fk_orders_community FOREIGN KEY (communityId) REFERENCES Communities (id),
+    CONSTRAINT fk_orders_message FOREIGN KEY (messageId) REFERENCES Messages (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Shipments (
@@ -142,7 +147,7 @@ CREATE TABLE Shipments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-- Shipments ↔ Messages は 0..1 : 1（`Shipments.messageId` は NULL 可かつ UNIQUE）。Orders と Messages は直接紐づけず、Shipments を介して Discord 投稿と対応付けます。
+- Orders ↔ Messages、Shipments ↔ Messages はいずれも 0..1 : 1（`Orders.messageId` / `Shipments.messageId` は NULL 可かつ UNIQUE）。Orders の投稿をスレッドの親とし、その配下に各 Shipments の投稿を作成して Discord 上で管理します（スレッドの親子関係は Discord 側で保持するため、DB には Orders の `messageId` を持たせるだけで足ります）。
 - Orders 1 : n Shipments、Warehouses 1 : n Shipments（いずれも中間テーブルなし）。
 - Orders と Shipments の両方に `status` を持たせます。紐づく全 Shipments が完了（到着）になった時点で Orders の `status` を完了に更新します。
 - 積荷は住所が未設定の場合があるため、Shipments の住所系カラム（`postalCode` / `address`）と `warehouseId` は **NULL 許容**です。
@@ -163,18 +168,19 @@ CREATE TABLE Shipments (
 
 ### 「誰の輸送物が倉庫に届いたか」の追跡
 
-購入時の注文 ID と倉庫 ID は Shipments で紐づきます。積荷 → 投稿 → ユーザーを辿って依頼者を特定します。
+購入時の注文 ID と倉庫 ID は Shipments で紐づきます。積荷 → 注文 → 投稿 → ユーザーを辿って依頼者を特定します。
 
 ```sql
 SELECT w.name      AS warehouse,
        s.id        AS shipmentId,
        o.id        AS orderId,
+       om.clientId AS orderDiscordMessageId,
        u.clientId  AS discordUserId
 FROM Shipments s
 JOIN Orders o         ON o.id = s.orderId
 JOIN Warehouses w     ON w.id = s.warehouseId
-LEFT JOIN Messages m  ON m.id = s.messageId
-LEFT JOIN Users u     ON u.id = m.userId
+LEFT JOIN Messages om ON om.id = o.messageId
+LEFT JOIN Users u     ON u.id = om.userId
 WHERE s.communityId = ?
   AND s.warehouseId IS NOT NULL;
 ```
