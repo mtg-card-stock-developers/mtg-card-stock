@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package mtg_card_stock.feature;
+
+import "common.proto";
+
+service FeatureService {
+    // 指定サービスで有効になっている機能名の一覧を返す
+    rpc GetEnabledFeatures (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // 指定サービスの機能トグルを設定する（upsert）
+    rpc SetFeatureToggle (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // BotFeatures マスター一覧を返す
+    rpc GetAllBotFeatures (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+}
+
+// ----------------------------------------------------------------
+// Shared
+// ----------------------------------------------------------------
+
+message Empty {}
+
+message BoolResponse {
+    bool result = 1;
+}
+
+// ----------------------------------------------------------------
+// GetEnabledFeatures
+// ----------------------------------------------------------------
+
+message GetEnabledFeaturesRequest {
+    int32 community_id = 1;
+}
+
+message GetEnabledFeaturesResponse {
+    repeated string feature_names = 1;
+}
+
+// ----------------------------------------------------------------
+// SetFeatureToggle
+// ----------------------------------------------------------------
+
+message SetFeatureToggleRequest {
+    string feature_name = 1;
+    int32  community_id = 2;
+    bool   is_enabled   = 3;
+}
+
+// ----------------------------------------------------------------
+// GetAllBotFeatures
+// ----------------------------------------------------------------
+
+message BotFeature {
+    int32  id          = 1;
+    string name        = 2;
+    string description = 3;
+}
+
+message GetAllBotFeaturesResponse {
+    repeated BotFeature features = 1;
+}

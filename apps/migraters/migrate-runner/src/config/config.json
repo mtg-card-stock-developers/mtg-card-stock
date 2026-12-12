@@ -1,0 +1,9 @@
+{
+  "database": {
+    "host": "mtg-card-stock-database",
+    "port": 3306,
+    "user": "mtg-card-stock",
+    "password": "",
+    "database": "mtg_card_stock_auth"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@mtg-card-stock/service-shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./grpc": "./src/grpc/index.ts",
+    "./database": "./src/database/index.ts",
+    "./bootstrap": "./src/bootstrap/index.ts"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "catalog:",
+    "@grpc/proto-loader": "catalog:",
+    "@mtg-card-stock/contracts": "workspace:*",
+    "@mtg-card-stock/core": "workspace:*",
+    "@opentelemetry/api": "catalog:",
+    "drizzle-orm": "catalog:",
+    "grpc-health-check": "catalog:",
+    "inversify": "catalog:",
+    "mysql2": "catalog:",
+    "pino": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
+  }
+}

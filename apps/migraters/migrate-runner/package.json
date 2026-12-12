@@ -1,0 +1,37 @@
+{
+  "name": "@mtg-card-stock/migrate-runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite-node src/index.ts up",
+    "migrate:up": "vite-node src/migrater.ts up",
+    "migrate:down": "vite-node src/migrater.ts down",
+    "seed:up": "vite-node src/seeder.ts up",
+    "seed:down": "vite-node src/seeder.ts down",
+    "datafix:up": "vite-node src/datafixer.ts up",
+    "datafix:down": "vite-node src/datafixer.ts down",
+    "migrate:all": "vite-node src/index.ts up",
+    "migrate:all:down": "vite-node src/index.ts down",
+    "migrate:dry": "vite-node src/index.ts up --dry-run",
+    "test": "vitest run",
+    "generate": "drizzle-kit generate",
+    "studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@mtg-card-stock/core": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "mysql2": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "vite": "catalog:",
+    "vite-node": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
+  }
+}

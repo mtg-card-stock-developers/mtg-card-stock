@@ -1,0 +1,7 @@
+{
+  "server": {
+    "grpcPort": 50052,
+    "logLevel": "info",
+    "useTls": false
+  }
+}

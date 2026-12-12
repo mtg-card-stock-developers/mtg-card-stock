@@ -1,0 +1,33 @@
+{
+  "name": "@mtg-card-stock/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    "./proto/common": "./proto/common.proto",
+    "./proto/utility": "./proto/utility.proto",
+    "./proto/identity": "./proto/identity.proto",
+    "./proto/auth": "./proto/auth.proto",
+    "./proto/feature": "./proto/feature.proto",
+    "./proto/backend": "./proto/backend.proto",
+    "./loader-options": "./loader-options/index.ts",
+    "./messages": "./messages/index.ts",
+    "./paths": "./paths.ts",
+    "./types": "./types/index.ts"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "catalog:",
+    "@grpc/proto-loader": "catalog:",
+    "@mtg-card-stock/core": "workspace:*",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

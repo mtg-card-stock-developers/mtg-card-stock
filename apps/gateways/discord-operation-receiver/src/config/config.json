@@ -1,0 +1,12 @@
+{
+  "discord": {
+    "botToken": "",
+    "clientId": ""
+  },
+  "grpc": {
+    "backendApiUrl": "backend-api:50051",
+    "useTls": false,
+    "timeoutMs": 10000,
+    "protoFileName": "utility.proto"
+  }
+}

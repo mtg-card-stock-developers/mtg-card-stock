@@ -1,0 +1,257 @@
+# ============================================================
+# mtg-card-stock — Testing Environment
+# Usage: docker compose -f environment/testing/docker-compose.yml up -d --build
+# ============================================================
+
+name: mtg-card-stock-testing
+
+services:
+  discord-operation-receiver:
+    container_name: mtg-card-stock-discord-operation-receiver
+    build:
+      context: ../..
+      dockerfile: apps/gateways/discord-operation-receiver/environment/testing/Dockerfile
+    image: mtg-card-stock-discord-operation-receiver:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      BACKEND_API_URL: backend-api:50051
+    command: ["sleep", "infinity"]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      backend-api:
+        condition: service_started
+
+  backend-api:
+    container_name: mtg-card-stock-backend-api
+    build:
+      context: ../..
+      dockerfile: apps/gateways/backend-api/environment/testing/Dockerfile
+    image: mtg-card-stock-backend-api:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      UTILITY_SERVICE_URL: utility-service:50052
+      IDENTITY_SERVICE_URL: identity-service:50053
+      AUTH_SERVICE_URL: auth-service:50054
+      FEATURE_SERVICE_URL: feature-service:50055
+    command: ["sleep", "infinity"]
+    ports:
+      - "50051:50051"
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      utility-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      identity-service:
+        condition: service_started
+      feature-service:
+        condition: service_started
+
+  utility-service:
+    container_name: mtg-card-stock-utility-service
+    build:
+      context: ../..
+      dockerfile: apps/services/utility-service/environment/testing/Dockerfile
+    image: mtg-card-stock-utility-service:testing
+    restart: "no"
+    environment:
+      NODE_ENV: testing
+    command: ["sleep", "infinity"]
+    networks:
+      - mtg-card-stock-network
+
+  mtg-card-stock-database:
+    container_name: mtg-card-stock-database
+    image: mysql:8.4
+    restart: always
+    env_file:
+      - ../../.env
+    command: >-
+      mysqld
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - test_mysql_data:/var/lib/mysql
+      - ../../infrastructure/database/init:/docker-entrypoint-initdb.d
+    networks:
+      - mtg-card-stock-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysql -h 127.0.0.1 -u $$MYSQL_USER -p$$MYSQL_PASSWORD -e 'SELECT 1'",
+        ]
+      interval: 10s
+      retries: 10
+      start_period: 60s
+      timeout: 10s
+
+  auth-service:
+    container_name: mtg-card-stock-auth-service
+    build:
+      context: ../..
+      dockerfile: apps/services/auth-service/environment/testing/Dockerfile
+    image: mtg-card-stock-auth-service:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      AUTH_DB_NAME: mtg_card_stock_auth
+    command: ["sleep", "infinity"]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+      migrate-runner-auth:
+        condition: service_completed_successfully
+
+  identity-service:
+    container_name: mtg-card-stock-identity-service
+    build:
+      context: ../..
+      dockerfile: apps/services/identity-service/environment/testing/Dockerfile
+    image: mtg-card-stock-identity-service:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      IDENTITY_DB_NAME: mtg_card_stock_identity
+    command: ["sleep", "infinity"]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+      migrate-runner-identity:
+        condition: service_completed_successfully
+
+  feature-service:
+    container_name: mtg-card-stock-feature-service
+    build:
+      context: ../..
+      dockerfile: apps/services/feature-service/environment/testing/Dockerfile
+    image: mtg-card-stock-feature-service:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      FEATURE_DB_NAME: mtg_card_stock_feature
+    command: ["sleep", "infinity"]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+      migrate-runner-feature:
+        condition: service_completed_successfully
+
+  migrate-runner-auth:
+    container_name: mtg-card-stock-migrate-runner-auth
+    build:
+      context: ../..
+      dockerfile: apps/migraters/migrate-runner/environment/testing/Dockerfile
+    image: mtg-card-stock-migrate-runner:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      DB_NAME: mtg_card_stock_auth
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@mtg-card-stock/migrate-runner",
+        "migrate:all",
+        "--",
+        "--target",
+        "auth",
+      ]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+
+  migrate-runner-identity:
+    container_name: mtg-card-stock-migrate-runner-identity
+    build:
+      context: ../..
+      dockerfile: apps/migraters/migrate-runner/environment/testing/Dockerfile
+    image: mtg-card-stock-migrate-runner:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      DB_NAME: mtg_card_stock_identity
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@mtg-card-stock/migrate-runner",
+        "migrate:all",
+        "--",
+        "--target",
+        "identity",
+      ]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+
+  migrate-runner-feature:
+    container_name: mtg-card-stock-migrate-runner-feature
+    build:
+      context: ../..
+      dockerfile: apps/migraters/migrate-runner/environment/testing/Dockerfile
+    image: mtg-card-stock-migrate-runner:testing
+    restart: "no"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: testing
+      DB_HOST: mtg-card-stock-database
+      DB_NAME: mtg_card_stock_feature
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@mtg-card-stock/migrate-runner",
+        "migrate:all",
+        "--",
+        "--target",
+        "feature",
+      ]
+    networks:
+      - mtg-card-stock-network
+    depends_on:
+      mtg-card-stock-database:
+        condition: service_healthy
+
+networks:
+  mtg-card-stock-network:
+    driver: bridge
+
+volumes:
+  test_mysql_data:

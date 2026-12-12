@@ -1,0 +1,16 @@
+{
+  "server": {
+    "grpcPort": 50053,
+    "logLevel": "info",
+    "useTls": false
+  },
+  "database": {
+    "host": "mtg-card-stock-database",
+    "port": 3306,
+    "user": "mtg-card-stock",
+    "password": "",
+    "database": "mtg_card_stock_identity",
+    "connectionLimit": 10,
+    "queueLimit": 0
+  }
+}

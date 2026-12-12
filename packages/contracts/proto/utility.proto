@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package mtg_card_stock.utility;
+
+import "common.proto";
+
+service UtilityService {
+    rpc Waiwai (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+}
+
+message WaiwaiRequest {}
+
+message WaiwaiResponse {
+    string message = 1;
+}

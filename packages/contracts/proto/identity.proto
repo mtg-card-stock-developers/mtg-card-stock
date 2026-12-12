@@ -1,0 +1,225 @@
+syntax = "proto3";
+
+package mtg_card_stock.identity;
+
+import "common.proto";
+
+service IdentityService {
+    // Community
+    rpc CommunityCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc CommunityDelete (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc CommunityGetId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc CommunityFindClientIdsNotIn (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // Channel
+    rpc ChannelBulkCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc ChannelGetId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc ChannelGetIdByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc ChannelDeleteByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc ChannelDeleteByCommunityId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // Role
+    rpc RoleBulkCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc RoleGetId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc RoleGetIdByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc RoleDeleteByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc RoleDeleteByCommunityId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // User
+    rpc UserBulkCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UserGetId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UserGetIdByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UserDeleteByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UserDeleteByCommunityId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // Message
+    rpc MessageBulkCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc MessageFindOrCreate (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc MessageGetId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc MessageDeleteByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc MessageDeleteByCommunityId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+}
+
+// ----------------------------------------------------------------
+// Shared
+// ----------------------------------------------------------------
+
+message BoolResponse {
+    bool success = 1;
+}
+
+message IdResponse {
+    int64 id = 1;
+}
+
+message OptionalIdResponse {
+    optional int64 id = 1;
+}
+
+message ClientIdsResponse {
+    repeated int64 client_ids = 1;
+}
+
+message DeleteByCommunityIdRequest {
+    int64 community_id = 1;
+}
+
+// ----------------------------------------------------------------
+// Community
+// ----------------------------------------------------------------
+
+message CommunityCreateRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+}
+
+message CommunityCreateResponse {
+    int64 id = 1;
+}
+
+message CommunityDeleteRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+}
+
+message CommunityGetIdRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+}
+
+message CommunityFindClientIdsNotInRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+}
+
+// ----------------------------------------------------------------
+// Channel
+// ----------------------------------------------------------------
+
+message ChannelEntry {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int32 channel_type = 4;
+}
+
+message ChannelBulkCreateRequest {
+    repeated ChannelEntry channels = 1;
+}
+
+message ChannelGetIdRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int32 channel_type = 4;
+}
+
+message ChannelGetIdByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+message ChannelDeleteByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+// ----------------------------------------------------------------
+// Role
+// ----------------------------------------------------------------
+
+message RoleEntry {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int32 role_type = 4;
+}
+
+message RoleBulkCreateRequest {
+    repeated RoleEntry roles = 1;
+}
+
+message RoleGetIdRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int32 role_type = 4;
+}
+
+message RoleGetIdByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+message RoleDeleteByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+// ----------------------------------------------------------------
+// User
+// ----------------------------------------------------------------
+
+message UserEntry {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int32 user_type = 4;
+}
+
+message UserBulkCreateRequest {
+    repeated UserEntry users = 1;
+}
+
+message UserGetIdRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+}
+
+message UserGetIdByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+message UserDeleteByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+// ----------------------------------------------------------------
+// Message
+// ----------------------------------------------------------------
+
+message MessageEntry {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int64 user_id = 4;
+    int64 channel_id = 5;
+}
+
+message MessageBulkCreateRequest {
+    repeated MessageEntry messages = 1;
+}
+
+message MessageFindOrCreateRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int64 user_id = 4;
+    int64 channel_id = 5;
+}
+
+message MessageGetIdRequest {
+    int32 client_type = 1;
+    int64 client_id = 2;
+    int64 community_id = 3;
+    int64 user_id = 4;
+    int64 channel_id = 5;
+}
+
+message MessageDeleteByCommunityIdAndClientIdRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}

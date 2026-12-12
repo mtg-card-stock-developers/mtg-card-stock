@@ -1,0 +1,29 @@
+{
+  "name": "@mtg-card-stock/discord-operation-receiver",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite-node --watch src/main.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mtg-card-stock/contracts": "workspace:*",
+    "@mtg-card-stock/core": "workspace:*",
+    "@mtg-card-stock/discord-shared": "workspace:*",
+    "discord.js": "catalog:",
+    "inversify": "catalog:",
+    "pino": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite": "catalog:",
+    "vite-node": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
+  }
+}
