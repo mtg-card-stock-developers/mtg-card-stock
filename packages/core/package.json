@@ -1,0 +1,38 @@
+{
+  "name": "@mtg-card-stock/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@google-cloud/secret-manager": "catalog:",
+    "@grpc/grpc-js": "catalog:",
+    "@grpc/proto-loader": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/auto-instrumentations-node": "catalog:",
+    "@opentelemetry/resources": "catalog:",
+    "@opentelemetry/sdk-node": "catalog:",
+    "@opentelemetry/sdk-trace-node": "catalog:",
+    "@opentelemetry/semantic-conventions": "catalog:",
+    "pino": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "exports": {
+    "./config": "./config/index.ts",
+    "./entities/dto": "./entities/dto/index.ts",
+    "./entities/vo": "./entities/vo/index.ts",
+    "./entities/constants": "./entities/constants/index.ts",
+    "./errors": "./entities/errors/index.ts",
+    "./entities/utility": "./entities/utility/index.ts",
+    "./tracing": "./tracing/init.ts",
+    "./tracing/init.js": "./tracing/init.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

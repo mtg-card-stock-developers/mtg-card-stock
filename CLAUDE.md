@@ -13,14 +13,21 @@ pnpm test          # 単体テスト実行
 ```
 
 ## 2. アーキテクチャ・コーディング規約
-<!-- プロダクト固有のディレクトリ構成・フレームワーク・設計規約に合わせて編集してください -->
-- 既存のディレクトリ構造・命名規則・モジュール境界に従い、不要な依存パッケージの追加は行わないこと。
+- 本リポジトリは Discord Bot・gRPC マイクロサービスバックエンド（Node.js 24 + `pnpm@10.11.0` workspace モノレポ + TypeScript + Biome + Vitest + Drizzle ORM）です。
+- DI コンテナ（InversifyJS）と `BaseGrpcServer` / `BaseLogic`（`@mtg-card-stock/service-shared`）および `@mtg-card-stock/discord-shared` の既存パターンに従い、不要な依存パッケージの追加は行わないこと。
+- フォーマッタ・リンタは **Biome (`biome.json`)** を使用しており、ESLint / Prettier は使用しない。
+- ESM (`"type": "module"`) 構成のため、相対インポートの拡張子規約や `tsconfig.json` の設定を崩さないこと。
 - 仕様書（Issue 本文）に記載されたスコープ外のファイルのリファクタリングや無関係なフォーマット変更を含めないこと。
 - 機能追加・バグ修正を行う際は、対応する単体テストを追加または更新すること。
 
 ## 3. 自動実装のリスク判定と保護領域（変更禁止パス）
 - AI 自動実装の対象は **`AI` ラベルが付与され、かつ `(Impact, Severity)` が `Low×Low` / `Low×Medium` / `Medium×Low` のタスクのみ** です。
-- `.github/toheros.config.json` の `guardrails.protectedGlobs` に指定された保護領域（CI/CD ワークフロー、Dockerfile、DB マイグレーション、認証・認可基盤、パッケージ定義・ロックファイル等）は **絶対に変更しないでください**。
+- `.github/toheros.config.json` の `guardrails.protectedGlobs` に指定された以下の保護領域は **絶対に変更しないでください**：
+  - `packages/contracts/**/*.proto`, `buf.yaml`（gRPC Proto スキーマ）
+  - `apps/migraters/**`, `infrastructure/database/**`（DB スキーマ・マイグレーション）
+  - `apps/services/auth-service/**`（RBAC 認可コア）
+  - `packages/core/**`, `packages/service-shared/**`（全サービス共通ランタイム基盤）
+  - `.github/**`, `environment/**`, `**/Dockerfile`, `package.json`, `pnpm-lock.yaml`, `package-lock.json`
 - 既存のテストファイルや既存テストケース（`it()` / `test()`）を削除しないでください（新規テストケースの追加は推奨）。
 
 ## 4. ブランチ運用（Project 統合ブランチ）

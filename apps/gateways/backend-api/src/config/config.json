@@ -1,0 +1,14 @@
+{
+  "server": {
+    "grpcPort": 50051,
+    "logLevel": "info",
+    "useTls": false,
+    "adminApiKey": ""
+  },
+  "grpc": {
+    "utilityServiceUrl": "utility-service:50052",
+    "identityServiceUrl": "identity-service:50053",
+    "authServiceUrl": "auth-service:50054",
+    "featureServiceUrl": "feature-service:50055"
+  }
+}

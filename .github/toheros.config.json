@@ -68,10 +68,16 @@
     "maxReviewIterations": 3,
     "autoRebaseOnConflict": true,
     "protectedGlobs": [
+      "packages/contracts/**/*.proto",
+      "buf.yaml",
+      "apps/migraters/**",
+      "infrastructure/database/**",
+      "apps/services/auth-service/**",
+      "packages/core/**",
+      "packages/service-shared/**",
       ".github/**",
+      "environment/**",
       "**/Dockerfile",
-      "migrations/**",
-      "src/auth/**",
       "package.json",
       "pnpm-lock.yaml",
       "package-lock.json"
@@ -82,7 +88,11 @@
   "loop": {
     "enabled": true,
     "maxOpenAiBacklogIssues": 2,
-    "focusAreas": ["src"]
+    "focusAreas": [
+      "apps/services/utility-service",
+      "packages/contracts/messages",
+      "packages/discord-shared"
+    ]
   },
   "branches": {
     "projectBase": "feature/base-issue-{{ISSUE_NUMBER}}",

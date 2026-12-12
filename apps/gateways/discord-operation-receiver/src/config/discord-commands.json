@@ -1,0 +1,30 @@
+{
+  "WAIWAI": {
+    "name": "waiwai",
+    "description": "バックエンドに waiwai リクエストを送信し、結果を表示します"
+  },
+  "ROLE_CREATE": {
+    "name": "role-create",
+    "description": "カスタムロールを作成します"
+  },
+  "ROLE_DELETE": {
+    "name": "role-delete",
+    "description": "カスタムロールを削除します"
+  },
+  "ROLE_PERM": {
+    "name": "role-perm",
+    "description": "コマンドごとのカスタムロールの実行権限を切り替えます"
+  },
+  "ROLE_BIND": {
+    "name": "role-bind",
+    "description": "カスタムロールにDiscordロールの紐付けを切り替えます"
+  },
+  "ROLE_SYSBIND": {
+    "name": "role-sysbind",
+    "description": "ビルトインロールにDiscordロールの紐付けを切り替えます"
+  },
+  "FEATURE_TOGGLE": {
+    "name": "feature-toggle",
+    "description": "システム機能の有効化・無効化を切り替えます"
+  }
+}

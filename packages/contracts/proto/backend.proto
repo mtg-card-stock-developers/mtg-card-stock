@@ -1,0 +1,212 @@
+syntax = "proto3";
+
+package mtg_card_stock.backend;
+
+import "common.proto";
+
+message WaiwaiRequest {}
+
+message WaiwaiResponse {
+  string message = 1;
+}
+
+message GetEnabledFeaturesRequest {
+  int32 service_type = 1;
+  string service_client_id = 2;
+}
+
+message GetEnabledFeaturesResponse {
+  repeated string feature_names = 1;
+}
+
+// Backend API Service
+// BFF layer for discord-operation-receiver and other external clients.
+service BackendService {
+  rpc Waiwai (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) {}
+  rpc GetEnabledFeatures (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) {}
+
+  // PredefinedRole
+  rpc GetAllPredefinedRoles (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc GetPredefinedRoleById (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+  // CustomRole
+  rpc GetAllCustomRoles (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc GetCustomRoleById (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc CreateCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc DeleteCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+  // CustomRole コマンド権限
+  rpc GetCommandPermissionsByCustomRoleId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc UpdateCommandPermission (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+  // CustomRole 割当
+  rpc BindRoleToCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc ReleaseRoleFromCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+  // PredefinedRole 割当
+  rpc BindRoleToPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc ReleaseRoleFromPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+  // Role
+  rpc GetRoleIdByCommunityIdAndClientId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc GetRoleCustomRoleByRoleId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+  rpc GetRolePredefinedRoleByRoleId (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+}
+
+// ----------------------------------------------------------------
+// Shared
+// ----------------------------------------------------------------
+
+message EmptyBackendRequest {}
+
+message LogicResultBackendResponse {
+    bool ok = 1;
+    string reason = 2;
+    string message = 3;
+}
+
+// ----------------------------------------------------------------
+// PredefinedRole
+// ----------------------------------------------------------------
+
+message GetPredefinedRoleByIdBackendRequest {
+    int64 id = 1;
+}
+
+message PredefinedRoleBackendResponse {
+    optional PredefinedRoleBackend role = 1;
+}
+
+message PredefinedRolesBackendResponse {
+    repeated PredefinedRoleBackend roles = 1;
+}
+
+message PredefinedRoleBackend {
+    int64 id = 1;
+    string name = 2;
+}
+
+message BindRoleToPredefinedRoleBackendRequest {
+    int64 role_id = 1;
+    int64 predefined_role_id = 2;
+    int64 community_id = 3;
+}
+
+message ReleaseRoleFromPredefinedRoleBackendRequest {
+    int64 role_id = 1;
+    int64 community_id = 2;
+}
+
+// ----------------------------------------------------------------
+// CustomRole
+// ----------------------------------------------------------------
+
+message GetAllCustomRolesBackendRequest {
+    int64 community_id = 1;
+}
+
+message GetCustomRoleByIdBackendRequest {
+    int64 id = 1;
+}
+
+message CreateCustomRoleBackendRequest {
+    int64 community_id = 1;
+    string name = 2;
+}
+
+message DeleteCustomRoleBackendRequest {
+    int64 community_id = 1;
+    int64 id = 2;
+}
+
+message CustomRoleBackend {
+    int64 id = 1;
+    int64 community_id = 2;
+    string name = 3;
+}
+
+message CustomRolesBackendResponse {
+    repeated CustomRoleBackend roles = 1;
+}
+
+message CustomRoleBackendResponse {
+    optional CustomRoleBackend role = 1;
+}
+
+message GetCommandPermissionsByCustomRoleIdBackendRequest {
+    int64 community_id = 1;
+    int64 custom_role_id = 2;
+}
+
+message CustomRoleCommandBackend {
+    int64 custom_role_id = 1;
+    int32 command_category_type = 2;
+    int32 command_type = 3;
+    bool is_allow = 4;
+}
+
+message CustomRoleCommandsBackendResponse {
+    repeated CustomRoleCommandBackend permissions = 1;
+}
+
+message UpdateCommandPermissionBackendRequest {
+    int64 community_id = 1;
+    int64 custom_role_id = 2;
+    int32 command_category_type = 3;
+    int32 command_type = 4;
+    bool is_allow = 5;
+}
+
+message BindRoleToCustomRoleBackendRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+    int64 custom_role_id = 3;
+}
+
+message ReleaseRoleFromCustomRoleBackendRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+// ----------------------------------------------------------------
+// Role
+// ----------------------------------------------------------------
+
+message GetRoleIdByCommunityIdAndClientIdBackendRequest {
+    int64 community_id = 1;
+    int64 client_id = 2;
+}
+
+message RoleIdBackendResponse {
+    optional int64 role_id = 1;
+}
+
+message GetRoleCustomRoleByRoleIdBackendRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+message RoleCustomRoleBackend {
+    int64 role_id = 1;
+    int64 custom_role_id = 2;
+    int64 community_id = 3;
+}
+
+message RoleCustomRoleBackendResponse {
+    optional RoleCustomRoleBackend role_custom_role = 1;
+}
+
+message GetRolePredefinedRoleByRoleIdBackendRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+message RolePredefinedRoleBackend {
+    int64 role_id = 1;
+    int64 predefined_role_id = 2;
+    int64 community_id = 3;
+}
+
+message RolePredefinedRoleBackendResponse {
+    optional RolePredefinedRoleBackend role_predefined_role = 1;
+}

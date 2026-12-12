@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": ["config/**/*", "entities/**/*", "tracing/**/*", "tests/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,16 @@
+export const SHARED_DI_TYPES = {
+  Logger: Symbol.for("Logger"),
+  DiscordConfig: Symbol.for("DiscordConfig"),
+  GrpcConfig: Symbol.for("GrpcConfig"),
+  BotClientOptions: Symbol.for("BotClientOptions"),
+  BackendApiClient: Symbol.for("BackendApiClient"),
+  CommandPresenter: Symbol.for("CommandPresenter"),
+  CommandPermissionGuard: Symbol.for("CommandPermissionGuard"),
+  ResultMessageFormatter: Symbol.for("ResultMessageFormatter"),
+  SlashCommandHandler: Symbol.for("SlashCommandHandler"),
+  EventHandler: Symbol.for("EventHandler"),
+  CommandRegister: Symbol.for("CommandRegister"),
+  CommandRegisterFactory: Symbol.for("CommandRegisterFactory"),
+  SlashCommandRouter: Symbol.for("SlashCommandRouter"),
+  BotClient: Symbol.for("BotClient"),
+} as const;

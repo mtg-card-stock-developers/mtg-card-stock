@@ -1,0 +1,37 @@
+{
+  "name": "@mtg-card-stock/identity-service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite-node --watch src/main.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "catalog:",
+    "@grpc/proto-loader": "catalog:",
+    "@mtg-card-stock/contracts": "workspace:*",
+    "@mtg-card-stock/core": "workspace:*",
+    "@mtg-card-stock/service-shared": "workspace:*",
+    "@opentelemetry/api": "catalog:",
+    "drizzle-orm": "catalog:",
+    "grpc-health-check": "catalog:",
+    "inversify": "catalog:",
+    "mysql2": "catalog:",
+    "pino": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@testcontainers/mysql": "^11.12.0",
+    "@types/node": "catalog:",
+    "testcontainers": "^11.12.0",
+    "vite": "catalog:",
+    "vite-node": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
+  }
+}

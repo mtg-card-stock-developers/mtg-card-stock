@@ -1,0 +1,10 @@
+node_modules
+dist
+
+# 環境変数ファイル（.env.example はGit管理対象）
+.env
+.env.local
+.env.*.local
+
+# ローカル上書き用JSON設定
+*.local.json

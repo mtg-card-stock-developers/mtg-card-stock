@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package mtg_card_stock.auth;
+
+import "common.proto";
+
+service AuthService {
+    // CustomRole / PredefinedRole 権限チェック
+    rpc CheckCustomRolePermission (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc CheckPredefinedRolePermission (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // PredefinedRole 取得
+    rpc GetPredefinedRoles (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc GetPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // CustomRole
+    rpc GetCustomRoles (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc GetCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc CreateCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc DeleteCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // CustomRole コマンド権限
+    rpc GetCustomRolePermissions (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UpdateCustomRolePermission (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // CustomRole 割当
+    rpc BindCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UnbindCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // PredefinedRole 割当
+    rpc BindPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc UnbindPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+
+    // Role
+    rpc GetBoundCustomRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+    rpc GetBoundPredefinedRole (mtg_card_stock.common.GrpcRequest) returns (mtg_card_stock.common.GrpcResponse) ;
+}
+
+// ----------------------------------------------------------------
+// Shared
+// ----------------------------------------------------------------
+
+message Empty {}
+
+message BoolResponse {
+    bool result = 1;
+}
+
+message LogicResultResponse {
+    bool ok = 1;
+    string code = 2;
+    string data = 3;
+}
+
+// ----------------------------------------------------------------
+// Permission Check
+// ----------------------------------------------------------------
+
+message CheckPermissionRequest {
+    int64 community_id = 1;
+    repeated int64 user_role_ids = 2;
+    int32 command_category_type = 3;
+    int32 command_type = 4;
+}
+
+// ----------------------------------------------------------------
+// PredefinedRole
+// ----------------------------------------------------------------
+
+message GetPredefinedRoleRequest {
+    int64 id = 1;
+}
+
+message PredefinedRoleResponse {
+    optional PredefinedRole role = 1;
+}
+
+message PredefinedRolesResponse {
+    repeated PredefinedRole roles = 1;
+}
+
+message PredefinedRole {
+    int64 id = 1;
+    string name = 2;
+}
+
+message BindPredefinedRoleRequest {
+    int64 role_id = 1;
+    int64 predefined_role_id = 2;
+    int64 community_id = 3;
+}
+
+message UnbindPredefinedRoleRequest {
+    int64 role_id = 1;
+    int64 community_id = 2;
+}
+
+// ----------------------------------------------------------------
+// CustomRole
+// ----------------------------------------------------------------
+
+message GetCustomRolesRequest {
+    int64 community_id = 1;
+}
+
+message GetCustomRoleRequest {
+    int64 id = 1;
+}
+
+message CreateCustomRoleRequest {
+    int64 community_id = 1;
+    string name = 2;
+}
+
+message DeleteCustomRoleRequest {
+    int64 community_id = 1;
+    int64 id = 2;
+}
+
+message CustomRole {
+    int64 id = 1;
+    int64 community_id = 2;
+    string name = 3;
+}
+
+message CustomRolesResponse {
+    repeated CustomRole roles = 1;
+}
+
+message CustomRoleResponse {
+    optional CustomRole role = 1;
+}
+
+message GetCustomRolePermissionsRequest {
+    int64 community_id = 1;
+    int64 custom_role_id = 2;
+}
+
+message CustomRoleCommand {
+    int64 custom_role_id = 1;
+    int32 command_category_type = 2;
+    int32 command_type = 3;
+    bool is_allow = 4;
+}
+
+message CustomRoleCommandsResponse {
+    repeated CustomRoleCommand permissions = 1;
+}
+
+message UpdateCustomRolePermissionRequest {
+    int64 community_id = 1;
+    int64 custom_role_id = 2;
+    int32 command_category_type = 3;
+    int32 command_type = 4;
+    bool is_allow = 5;
+}
+
+message BindCustomRoleRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+    int64 custom_role_id = 3;
+}
+
+message UnbindCustomRoleRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+// ----------------------------------------------------------------
+// Role
+// ----------------------------------------------------------------
+
+message GetBoundCustomRoleRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+message RoleCustomRole {
+    int64 role_id = 1;
+    int64 custom_role_id = 2;
+    int64 community_id = 3;
+}
+
+message RoleCustomRoleResponse {
+    optional RoleCustomRole role_custom_role = 1;
+}
+
+message GetBoundPredefinedRoleRequest {
+    int64 community_id = 1;
+    int64 role_id = 2;
+}
+
+message RolePredefinedRole {
+    int64 role_id = 1;
+    int64 predefined_role_id = 2;
+    int64 community_id = 3;
+}
+
+message RolePredefinedRoleResponse {
+    optional RolePredefinedRole role_predefined_role = 1;
+}
