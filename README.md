@@ -154,15 +154,21 @@ CREATE TABLE Shipments (
 
 ### 業務フローとステータス遷移（案）
 
-| # | 業務フロー | 更新対象 / ステータス（案） |
-| :-: | :--- | :--- |
-| 1 | 商品の購入 | Orders 作成（`status`: 注文済み） |
-| 2 | 商品の発送 | Shipments 作成（`status`: 発送済み） |
-| 3 | 先方の個人情報の記入 | Shipments の住所系カラムを更新（`status`: 住所記入済み） |
-| 4 | 商品が倉庫に到着 | Shipments.`warehouseId` を設定（`status`: 倉庫到着） |
-| 5 | 税関の申告 | Shipments（`status`: 税関申告済み） |
-| 6 | 税金と送料の支払い | Shipments（`status`: 支払い済み） |
-| 7 | 商品の到着 | Shipments（`status`: 到着）。全 Shipments が到着になった時点で Orders（`status`: 完了）に更新 |
+| # | 業務フロー | 更新対象 / ステータス（案） | 投稿（Messages）の作成・更新 |
+| :-: | :--- | :--- | :--- |
+| 1 | 商品の購入 | Orders 作成（`status`: 注文済み） | 注文の投稿（スレッドの親）を Discord に作成し、Messages に登録して `Orders.messageId` を設定 |
+| 2 | 商品の発送 | Shipments 作成（`status`: 発送済み） | 注文の投稿のスレッド配下に積荷の投稿を作成し、Messages に登録して `Shipments.messageId` を設定 |
+| 3 | 先方の個人情報の記入 | Shipments の住所系カラムを更新（`status`: 住所記入済み） | 積荷の投稿を更新（住所そのものは投稿に載せない） |
+| 4 | 商品が倉庫に到着 | Shipments.`warehouseId` を設定（`status`: 倉庫到着） | 積荷の投稿を更新（倉庫到着を通知） |
+| 5 | 税関の申告 | Shipments（`status`: 税関申告済み） | 積荷の投稿を更新 |
+| 6 | 税金と送料の支払い | Shipments（`status`: 支払い済み） | 積荷の投稿を更新 |
+| 7 | 商品の到着 | Shipments（`status`: 到着）。全 Shipments が到着になった時点で Orders（`status`: 完了）に更新 | 積荷の投稿を更新。Orders が完了になった時点で注文の投稿も更新 |
+
+投稿データの作成フロー（案）:
+
+1. Bot が Discord に投稿を作成し、返却された Discord メッセージ ID を `Messages.clientId` として、`communityId` / `channelId` / `userId` とともに Messages に登録します。
+2. 登録した `Messages.id` を `Orders.messageId`（手順 1）または `Shipments.messageId`（手順 2）に設定します。
+3. 以降のステータス更新時は、紐づく投稿を編集して最新の状態を反映します。投稿の作成に失敗した場合は `messageId` を NULL のままにでき（0..1 : 1）、後から再作成して紐づけられます。
 
 ステータス値の詳細は未確定で、実装時にレビューします。
 
