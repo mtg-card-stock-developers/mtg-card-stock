@@ -1,0 +1,102 @@
+{
+  "orchestratorRepo": "mamepon-developers/toheros",
+  "aiLabel": "AI",
+  "language": "ja",
+  "board": {
+    "owner": "mtg-card-stock-developers",
+    "projectNumber": 1,
+    "fields": {
+      "status": "Status",
+      "impact": "Impact",
+      "severity": "Severity"
+    },
+    "statuses": {
+      "project": "Project",
+      "backlog": "Backlog",
+      "ready": "Ready",
+      "inprogress": "InProgress",
+      "inreview": "InReview",
+      "release": "Release",
+      "wait": "Wait",
+      "done": "Done"
+    }
+  },
+  "nodeVersion": "24",
+  "packageManager": "pnpm@10.11.0",
+  "commands": {
+    "install": "pnpm install --frozen-lockfile",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "build": "pnpm build",
+    "test": "pnpm test",
+    "smokeTest": "bash .github/scripts/smoke-test.sh"
+  },
+  "guardrails": {
+    "gate1": {
+      "enabled": true,
+      "riskMatrix": {
+        "Low": { "Low": true, "Medium": true, "High": false },
+        "Medium": { "Low": true, "Medium": false, "High": false },
+        "High": { "Low": false, "Medium": false, "High": false }
+      },
+      "requireRiskLabels": true,
+      "maxChangedFiles": 25,
+      "maxChangedLines": 500
+    },
+    "gate2": {
+      "enabled": true,
+      "riskMatrix": {
+        "Low": { "Low": true, "Medium": true, "High": false },
+        "Medium": { "Low": true, "Medium": false, "High": false },
+        "High": { "Low": false, "Medium": false, "High": false }
+      },
+      "checkRiskMatrix": true,
+      "checkSpecAlignment": true,
+      "maxChangedFiles": 40,
+      "maxChangedLines": 800
+    },
+    "gate3": {
+      "enabled": true,
+      "riskMatrix": {
+        "Low": { "Low": true, "Medium": false, "High": false },
+        "Medium": { "Low": false, "Medium": false, "High": false },
+        "High": { "Low": false, "Medium": false, "High": false }
+      },
+      "maxChangedFiles": 20,
+      "maxChangedLines": 400
+    },
+    "maxReviewIterations": 3,
+    "autoRebaseOnConflict": true,
+    "protectedGlobs": [
+      ".github/**",
+      "**/Dockerfile",
+      "migrations/**",
+      "src/auth/**",
+      "package.json",
+      "pnpm-lock.yaml",
+      "package-lock.json"
+    ],
+    "forbidTestDeletion": true
+  },
+  "reviewers": ["mamepone"],
+  "loop": {
+    "enabled": true,
+    "maxOpenAiBacklogIssues": 2,
+    "focusAreas": ["src"]
+  },
+  "branches": {
+    "projectBase": "feature/base-issue-{{ISSUE_NUMBER}}",
+    "issue": "feature/issue-{{ISSUE_NUMBER}}",
+    "childIssue": "feature/issue-{{ISSUE_NUMBER}}"
+  },
+  "pullRequest": {
+    "issue": {
+      "titleTemplate": "feat: {{ISSUE_TITLE}} (#{{ISSUE_NUMBER}})",
+      "bodyTemplatePath": ""
+    },
+    "projectIntegration": {
+      "titleTemplate": "Project #{{ISSUE_NUMBER}}: 統合ブランチ {{HEAD_BRANCH}} を {{BASE_BRANCH}} へマージ",
+      "bodyTemplatePath": ""
+    }
+  }
+}
