@@ -13,8 +13,8 @@
 
 | 区分 | テーブル |
 | :--- | :--- |
-| マスタデータ | Warehouses（倉庫） |
-| トランザクションデータ | Orders（注文）、Shipments（積荷）、Messages（Discord 投稿・既存） |
+| マスタデータ | なし（Warehouses は Communities が持つトランザクションデータとして扱う） |
+| トランザクションデータ | Orders（注文）、Shipments（積荷）、Warehouses（倉庫）、Messages（Discord 投稿・既存） |
 | 対象外（新規定義なし） | 先方（取引相手）、ユーザー（既存 Users を参照するのみ） |
 
 権限（commands / roles / custom_roles）と機能トグル（bot_features / feature_toggles）、マイグレーション管理（`migration_metadata`）は本設計の対象外です。
@@ -31,7 +31,7 @@ erDiagram
     Communities ||--o{ Orders : has
     Communities ||--o{ Warehouses : has
     Communities ||--o{ Shipments : has
-    Messages |o--o| Orders : "0..1 : 1"
+    Messages |o--o| Shipments : "0..1 : 1"
     Orders ||--o{ Shipments : "1 : n"
     Warehouses |o--o{ Shipments : "1 : n"
 
@@ -62,7 +62,6 @@ erDiagram
     Orders {
         INT id PK
         INT communityId FK
-        INT messageId FK "NULL 可 / UNIQUE"
         INT status
     }
     Shipments {
@@ -70,6 +69,7 @@ erDiagram
         INT communityId FK
         INT orderId FK
         INT warehouseId FK "NULL 可"
+        INT messageId FK "NULL 可 / UNIQUE"
         INT status
     }
     Warehouses {
@@ -111,15 +111,12 @@ CREATE TABLE Warehouses (
 CREATE TABLE Orders (
     id          INT      NOT NULL AUTO_INCREMENT,
     communityId INT      NOT NULL,
-    messageId   INT      DEFAULT NULL,
     status      INT      NOT NULL,
     createdAt   DATETIME NOT NULL,
     updatedAt   DATETIME NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_orders_message (messageId),
     KEY idx_orders_community_status (communityId, status),
-    CONSTRAINT fk_orders_community FOREIGN KEY (communityId) REFERENCES Communities (id),
-    CONSTRAINT fk_orders_message FOREIGN KEY (messageId) REFERENCES Messages (id)
+    CONSTRAINT fk_orders_community FOREIGN KEY (communityId) REFERENCES Communities (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Shipments (
@@ -127,23 +124,27 @@ CREATE TABLE Shipments (
     communityId INT          NOT NULL,
     orderId     INT          NOT NULL,
     warehouseId INT          DEFAULT NULL,
+    messageId   INT          DEFAULT NULL,
     status      INT          NOT NULL,
     postalCode  VARCHAR(16)  DEFAULT NULL,
     address     VARCHAR(512) DEFAULT NULL,
     createdAt   DATETIME     NOT NULL,
     updatedAt   DATETIME     NOT NULL,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_shipments_message (messageId),
     KEY idx_shipments_community_status (communityId, status),
     KEY idx_shipments_order (orderId),
     KEY idx_shipments_warehouse (warehouseId),
     CONSTRAINT fk_shipments_community FOREIGN KEY (communityId) REFERENCES Communities (id),
     CONSTRAINT fk_shipments_order FOREIGN KEY (orderId) REFERENCES Orders (id),
-    CONSTRAINT fk_shipments_warehouse FOREIGN KEY (warehouseId) REFERENCES Warehouses (id)
+    CONSTRAINT fk_shipments_warehouse FOREIGN KEY (warehouseId) REFERENCES Warehouses (id),
+    CONSTRAINT fk_shipments_message FOREIGN KEY (messageId) REFERENCES Messages (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-- Orders ↔ Messages は 0..1 : 1（`Orders.messageId` は NULL 可かつ UNIQUE）。
+- Shipments ↔ Messages は 0..1 : 1（`Shipments.messageId` は NULL 可かつ UNIQUE）。Orders と Messages は直接紐づけず、Shipments を介して Discord 投稿と対応付けます。
 - Orders 1 : n Shipments、Warehouses 1 : n Shipments（いずれも中間テーブルなし）。
+- Orders と Shipments の両方に `status` を持たせます。紐づく全 Shipments が完了（到着）になった時点で Orders の `status` を完了に更新します。
 - 積荷は住所が未設定の場合があるため、Shipments の住所系カラム（`postalCode` / `address`）と `warehouseId` は **NULL 許容**です。
 
 ### 業務フローとステータス遷移（案）
@@ -156,13 +157,13 @@ CREATE TABLE Shipments (
 | 4 | 商品が倉庫に到着 | Shipments.`warehouseId` を設定（`status`: 倉庫到着） |
 | 5 | 税関の申告 | Shipments（`status`: 税関申告済み） |
 | 6 | 税金と送料の支払い | Shipments（`status`: 支払い済み） |
-| 7 | 商品の到着 | Shipments（`status`: 到着）、Orders（`status`: 完了） |
+| 7 | 商品の到着 | Shipments（`status`: 到着）。全 Shipments が到着になった時点で Orders（`status`: 完了）に更新 |
 
 ステータス値の詳細は未確定で、実装時にレビューします。
 
 ### 「誰の輸送物が倉庫に届いたか」の追跡
 
-購入時の注文 ID と倉庫 ID は Shipments で紐づきます。注文 → 投稿 → ユーザーを辿って依頼者を特定します。
+購入時の注文 ID と倉庫 ID は Shipments で紐づきます。積荷 → 投稿 → ユーザーを辿って依頼者を特定します。
 
 ```sql
 SELECT w.name      AS warehouse,
@@ -172,7 +173,7 @@ SELECT w.name      AS warehouse,
 FROM Shipments s
 JOIN Orders o         ON o.id = s.orderId
 JOIN Warehouses w     ON w.id = s.warehouseId
-LEFT JOIN Messages m  ON m.id = o.messageId
+LEFT JOIN Messages m  ON m.id = s.messageId
 LEFT JOIN Users u     ON u.id = m.userId
 WHERE s.communityId = ?
   AND s.warehouseId IS NOT NULL;
